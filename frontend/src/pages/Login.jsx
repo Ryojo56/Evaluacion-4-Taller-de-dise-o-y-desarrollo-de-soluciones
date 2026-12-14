@@ -34,8 +34,8 @@ export default function Login() {
       <div className="row min-vh-100">
         <section className="col-md-6 login-side d-flex flex-column justify-content-center p-5">
           <div className="d-flex align-items-center gap-3 mb-4">
-            <div className="logo"></div>
-            <h1 className="display-3 fw-semibold mb-0">Bodega</h1>
+            <img src="/logo.png" alt="Logo de Obras Talca" className="logo-login" />
+            <h1 className="display-3 fw-semibold mb-0">Obras Talca</h1>
           </div>
           <p className="fs-5 text-white-50">Control de materiales, herramientas y préstamos en un solo lugar.</p>
           <p className="small text-white-50 border-top border-secondary pt-3">

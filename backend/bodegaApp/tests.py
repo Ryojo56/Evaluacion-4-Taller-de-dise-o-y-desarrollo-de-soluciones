@@ -1076,6 +1076,26 @@ class EspaciosTests(TestCase):
         self.assertEqual(r.status_code, 400)
         self.assertIn(tornillo.sku, r.json()['errores']['nombre'][0])
 
+    def test_no_permite_mismo_nombre_en_otra_categoria(self):
+        tornillo = Item.objects.get(nombre__startswith='Tornillo')
+        otra = Categoria.objects.exclude(pk=tornillo.categoria_id).filter(tipo__in=['ambos', 'material']).first()
+        r = self.post('/api/addItem/', {'nombre': f'  {tornillo.nombre.lower()} ', 'categoria': otra.id,
+                                        'tipo': 'material', 'stock_minimo': 5})
+        self.assertEqual(r.status_code, 400)
+        self.assertIn(tornillo.sku, r.json()['errores']['nombre'][0])
+        cemento = Item.objects.get(nombre__startswith='Cemento')
+        r = self.post(f'/api/editarItem/{cemento.sku}/', {'nombre': tornillo.nombre, 'categoria': cemento.categoria_id,
+                                                        'tipo': cemento.tipo, 'stock_minimo': 5})
+        self.assertEqual(r.status_code, 400)
+
+    def test_no_restaura_item_si_ya_existe_otro_con_su_nombre(self):
+        cemento = Item.objects.get(nombre__startswith='Cemento')
+        self.assertEqual(self.post(f'/api/deleteItem/{cemento.sku}/').status_code, 200)
+        r = self.post('/api/addItem/', {'nombre': cemento.nombre, 'categoria': cemento.categoria_id,
+                                        'tipo': cemento.tipo, 'stock_minimo': 5})
+        self.assertEqual(r.status_code, 201, r.content)
+        self.assertEqual(self.post(f'/api/restaurar/items/{cemento.id}/').status_code, 400)
+
 
 class CrudCompletoAdminTests(TestCase):
     """El administrador puede crear, editar y eliminar en todas las tablas."""

@@ -176,13 +176,14 @@ class ItemForm(forms.ModelForm):
             cleaned['unidad_medida'] = ((categoria.unidad_medida if categoria else '')
                                         or (self.instance.unidad_medida if self.instance.pk else '') or 'unidad')
 
-        # [Catálogo ordenado] No se permiten dos ítems con el mismo nombre en la misma categoría:
+        # [Catálogo ordenado] No se permiten dos ítems con el mismo nombre:
         # antes se creaban duplicados y el stock quedaba repartido en filas distintas del catálogo.
-        if nombre and categoria:
-            repetido = (Item.objects.filter(nombre__iexact=nombre, categoria=categoria)
+        if nombre:
+            repetido = (Item.objects.select_related('categoria').filter(nombre__iexact=nombre)
                         .exclude(pk=self.instance.pk).first())
             if repetido:
-                self.add_error('nombre', f'Ya existe "{repetido.nombre}" ({repetido.sku}) en esta categoría. '
+                self.add_error('nombre', f'Ya existe un ítem llamado "{repetido.nombre}" ({repetido.sku}, '
+                                         f'categoría {repetido.categoria.nombre}). '
                                          f'Agrega el stock a ese ítem en vez de crear uno nuevo.')
 
         if espacio and bodega and espacio.bodega_id != bodega.pk:

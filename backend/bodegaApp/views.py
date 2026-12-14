@@ -1828,6 +1828,9 @@ def restaurar(request, tipo, id):
         if tipo == 'items' and obj.categoria.eliminado_en:
             return JsonResponse({'error': f'Primero restaura la categoría "{nombre_original(obj.categoria)}".'},
                                 status=400)
+        if tipo == 'items' and modelo.objects.filter(nombre__iexact=obj.nombre).exists():
+            return JsonResponse({'error': f'Ya existe otro ítem llamado "{obj.nombre}". '
+                                          f'Renómbralo antes de restaurar este.'}, status=400)
         if tipo == 'categorias' and obj.padre_id and obj.padre.eliminado_en:
             return JsonResponse({'error': f'Primero restaura la categoría principal "{nombre_original(obj.padre)}".'},
                                 status=400)

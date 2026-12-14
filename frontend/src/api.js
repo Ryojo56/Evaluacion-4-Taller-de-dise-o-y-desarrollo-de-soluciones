@@ -1,11 +1,4 @@
-// ============================================================================
-// api.js: el ÚNICO lugar donde React habla con Django.
-// Uso:  const data = await api.get('/items/')
-//       const data = await api.post('/addBodega/', { nombre: 'Bodega Sur' })
-// ============================================================================
 
-// Django guarda un token de seguridad en la cookie "csrftoken".
-// Hay que devolverlo en cada POST, si no Django responde 403.
 function leerCookie(nombre) {
   const fila = document.cookie.split('; ').find((c) => c.startsWith(nombre + '='))
   return fila ? decodeURIComponent(fila.split('=')[1]) : ''
@@ -24,11 +17,9 @@ async function pedir(url, opciones = {}) {
   const data = await respuesta.json().catch(() => ({}))
 
   if (respuesta.status === 401) {
-    // La sesión expiró: avisamos a AuthContext para que mande al login
     window.dispatchEvent(new Event('sesion-expirada'))
   }
   if (!respuesta.ok) {
-    // Lanzamos el error con lo que respondió Django: { error } o { errores: {campo: [...]} }
     throw { status: respuesta.status, ...data }
   }
   return data
@@ -39,8 +30,6 @@ export const api = {
   post: (url, datos) => pedir(url, { method: 'POST', body: JSON.stringify(datos || {}) }),
 }
 
-// ---- Ayudantes para mostrar errores -------------------------------------
-// Error de un campo específico (para el texto rojo bajo el input)
 export function errorCampo(error, campo) {
   return error?.errores?.[campo]?.join(' ') || ''
 }
